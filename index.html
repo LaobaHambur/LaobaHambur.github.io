@@ -1,0 +1,961 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>温馨提示</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Microsoft YaHei', sans-serif;
+            overflow: hidden;
+            background: white;
+            height: 100vh;
+            transition: background-color 0.3s ease;
+        }
+
+        .tip-window {
+            position: fixed;
+            width: 250px;
+            height: 60px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            font-weight: bold;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            opacity: 0;
+            z-index: 9999;
+            transition: none;
+        }
+
+        /* 入场动画 */
+        .fade-in {
+            animation: fadeIn 0.4s ease-in forwards;
+        }
+
+        .zoom-in {
+            animation: zoomIn 0.4s ease-out forwards;
+        }
+
+        .slide-in {
+            animation: slideIn 0.4s ease-out forwards;
+        }
+
+        .rotate-in {
+            animation: rotateIn 0.5s ease-out forwards;
+        }
+
+        .bounce-in {
+            animation: bounceIn 0.6s ease-out forwards;
+        }
+
+        /* 退场动画 */
+        .fade-out {
+            animation: fadeOut 0.4s ease-out forwards;
+        }
+
+        .zoom-out {
+            animation: zoomOut 0.4s ease-in forwards;
+        }
+
+        .slide-out {
+            animation: slideOut 0.4s ease-in forwards;
+        }
+
+        .rotate-out {
+            animation: rotateOut 0.5s ease-in forwards;
+        }
+
+        .fly-out {
+            animation: flyOut 0.5s ease-in forwards;
+        }
+
+        /* 入场动画关键帧 */
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes zoomIn {
+            from { 
+                opacity: 0; 
+                transform: scale(0);
+            }
+            to { 
+                opacity: 1; 
+                transform: scale(1);
+            }
+        }
+
+        @keyframes slideIn {
+            from { 
+                opacity: 0; 
+                transform: translateY(-30px);
+            }
+            to { 
+                opacity: 1; 
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes rotateIn {
+            from { 
+                opacity: 0; 
+                transform: rotate(-180deg) scale(0);
+            }
+            to { 
+                opacity: 1; 
+                transform: rotate(0) scale(1);
+            }
+        }
+
+        @keyframes bounceIn {
+            0% { 
+                opacity: 0; 
+                transform: scale(0);
+            }
+            50% { 
+                opacity: 1; 
+                transform: scale(1.2);
+            }
+            100% { 
+                opacity: 1; 
+                transform: scale(1);
+            }
+        }
+
+        /* 退场动画关键帧 */
+        @keyframes fadeOut {
+            from { opacity: 1; }
+            to { opacity: 0; }
+        }
+
+        @keyframes zoomOut {
+            from { 
+                opacity: 1; 
+                transform: scale(1);
+            }
+            to { 
+                opacity: 0; 
+                transform: scale(0);
+            }
+        }
+
+        @keyframes slideOut {
+            from { 
+                opacity: 1; 
+                transform: translateY(0);
+            }
+            to { 
+                opacity: 0; 
+                transform: translateY(30px);
+            }
+        }
+
+        @keyframes rotateOut {
+            from { 
+                opacity: 1; 
+                transform: rotate(0) scale(1);
+            }
+            to { 
+                opacity: 0; 
+                transform: rotate(180deg) scale(0);
+            }
+        }
+
+        @keyframes flyOut {
+            from { 
+                opacity: 1; 
+                transform: translateY(0);
+            }
+            to { 
+                opacity: 0; 
+                transform: translateY(-100vh);
+            }
+        }
+
+        .control-panel {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: white;
+            padding: 25px 35px;
+            border-radius: 15px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+            z-index: 10000;
+            text-align: center;
+            min-width: 700px;
+            max-width: 90vw;
+        }
+
+        .control-panel.hidden {
+            display: none;
+        }
+
+        .control-panel h2 {
+            margin: 0 0 20px 0;
+            color: #667eea;
+            font-size: 22px;
+            grid-column: 1 / -1;
+        }
+
+        .controls-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .left-column,
+        .right-column {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .control-group {
+            text-align: left;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .control-group label {
+            display: block;
+            margin-bottom: 5px;
+            color: #333;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        .control-group input,
+        .control-group select,
+        .control-group textarea {
+            width: 100%;
+            padding: 8px 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            box-sizing: border-box;
+            transition: border-color 0.3s;
+            font-family: 'Microsoft YaHei', sans-serif;
+        }
+
+        .control-group textarea {
+            resize: vertical;
+            min-height: 100px;
+            line-height: 1.5;
+        }
+
+        .right-column .control-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .right-column .control-group textarea {
+            flex: 1;
+        }
+
+        /* 滚动条美化 */
+        .control-panel::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .control-panel::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 10px;
+        }
+
+        .control-panel::-webkit-scrollbar-thumb {
+            background: #667eea;
+            border-radius: 10px;
+        }
+
+        .control-panel::-webkit-scrollbar-thumb:hover {
+            background: #764ba2;
+        }
+
+        textarea::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        textarea::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 5px;
+        }
+
+        textarea::-webkit-scrollbar-thumb {
+            background: #ccc;
+            border-radius: 5px;
+        }
+
+        textarea::-webkit-scrollbar-thumb:hover {
+            background: #999;
+        }
+
+        .control-group input[type="color"] {
+            height: 45px;
+            cursor: pointer;
+            padding: 5px;
+        }
+
+        .control-group input:focus,
+        .control-group select:focus,
+        .control-group textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .control-group small {
+            display: block;
+            margin-top: 3px;
+            color: #666;
+            font-size: 12px;
+        }
+
+        .color-presets {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 8px;
+            margin-top: 8px;
+        }
+
+        .color-preset {
+            width: 100%;
+            height: 35px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .color-preset:hover {
+            transform: scale(1.1);
+            border-color: #667eea;
+        }
+
+        .start-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 40px;
+            font-size: 16px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: transform 0.2s;
+            margin-top: 20px;
+            width: 100%;
+        }
+
+        .start-btn:hover {
+            transform: scale(1.02);
+        }
+
+        .start-btn:active {
+            transform: scale(0.98);
+        }
+
+        .start-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .status-text {
+            margin-top: 10px;
+            font-size: 13px;
+            color: #764ba2;
+            font-weight: bold;
+            min-height: 20px;
+        }
+
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            .control-panel {
+                min-width: 95vw;
+                padding: 15px;
+                top: 10px;
+                max-height: 90vh;
+                overflow-y: auto;
+            }
+
+            .control-panel h2 {
+                font-size: 18px;
+                margin-bottom: 15px;
+            }
+
+            .controls-container {
+                grid-template-columns: 1fr;
+                gap: 12px;
+            }
+
+            .left-column,
+            .right-column {
+                gap: 12px;
+            }
+
+            .control-group label {
+                font-size: 13px;
+            }
+
+            .control-group input,
+            .control-group select,
+            .control-group textarea {
+                font-size: 13px;
+                padding: 6px 10px;
+            }
+
+            .control-group small {
+                font-size: 11px;
+            }
+
+            .right-column .control-group textarea {
+                min-height: 150px !important;
+            }
+
+            .start-btn {
+                padding: 10px 30px;
+                font-size: 14px;
+            }
+
+            .color-presets {
+                gap: 6px;
+            }
+
+            .color-preset {
+                height: 30px;
+            }
+
+            .tip-window {
+                width: 180px;
+                height: 50px;
+                font-size: 14px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .control-panel {
+                padding: 12px;
+            }
+
+            .tip-window {
+                width: 150px;
+                height: 45px;
+                font-size: 12px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="control-panel" id="controlPanel">
+        <h2>✨ 温馨提示小窗口 ✨</h2>
+        
+        <div class="controls-container">
+            <!-- 左侧列 -->
+            <div class="left-column">
+                <div class="control-group">
+                    <label for="bgColor">网页背景颜色</label>
+                    <input type="color" id="bgColor" value="#ffffff">
+                    <small>快速选择：</small>
+                    <div class="color-presets">
+                        <div class="color-preset" style="background: #ffffff;" onclick="setBackgroundColor('#ffffff')" title="白色"></div>
+                        <div class="color-preset" style="background: #ffe6f0;" onclick="setBackgroundColor('#ffe6f0')" title="粉色"></div>
+                        <div class="color-preset" style="background: #e6f3ff;" onclick="setBackgroundColor('#e6f3ff')" title="浅蓝"></div>
+                        <div class="color-preset" style="background: #e6ffe6;" onclick="setBackgroundColor('#e6ffe6')" title="浅绿"></div>
+                        <div class="color-preset" style="background: #fff9e6;" onclick="setBackgroundColor('#fff9e6')" title="浅黄"></div>
+                        <div class="color-preset" style="background: #f0e6ff;" onclick="setBackgroundColor('#f0e6ff')" title="浅紫"></div>
+                    </div>
+                </div>
+
+                <div class="control-group">
+                    <label for="layoutMode">布局形状</label>
+                    <select id="layoutMode">
+                        <option value="random">随机分布</option>
+                        <option value="heart">爱心形状 ❤️</option>
+                        <option value="star">星星形状 ⭐</option>
+                        <option value="circle">圆形形状 ⭕</option>
+                        <option value="flower">花朵形状 🌸</option>
+                    </select>
+                    <small>选择窗口的排列方式</small>
+                </div>
+
+                <div class="control-group">
+                    <label for="animationIn">入场动画</label>
+                    <select id="animationIn">
+                        <option value="fade-in">淡入</option>
+                        <option value="zoom-in">缩放入场</option>
+                        <option value="slide-in">滑动入场</option>
+                        <option value="rotate-in">旋转入场</option>
+                        <option value="bounce-in">弹跳入场</option>
+                    </select>
+                    <small>窗口出现时的动画效果</small>
+                </div>
+
+                <div class="control-group">
+                    <label for="animationOut">退场动画</label>
+                    <select id="animationOut">
+                        <option value="fade-out">淡出</option>
+                        <option value="zoom-out">缩放退场</option>
+                        <option value="slide-out">滑动退场</option>
+                        <option value="rotate-out">旋转退场</option>
+                        <option value="fly-out">飞出退场</option>
+                    </select>
+                    <small>窗口消失时的动画效果</small>
+                </div>
+
+                <div class="control-group">
+                    <label for="windowCount">窗口数量</label>
+                    <input type="number" id="windowCount" min="10" max="500" value="300" step="10">
+                    <small>建议范围：10-500个</small>
+                </div>
+
+                <div class="control-group">
+                    <label for="popupSpeed">弹出速度（毫秒）</label>
+                    <input type="number" id="popupSpeed" min="5" max="200" value="20" step="5">
+                    <small>数值越小速度越快</small>
+                </div>
+
+                <div class="control-group">
+                    <label for="displayTime">显示时间（毫秒）</label>
+                    <input type="number" id="displayTime" min="500" max="10000" value="2000" step="500">
+                    <small>停留时间</small>
+                </div>
+            </div>
+
+            <!-- 右侧列 -->
+            <div class="right-column">
+                <div class="control-group" style="height: 100%;">
+                    <label for="customTips">自定义提示文字（每行一条）</label>
+                    <textarea id="customTips" rows="15" placeholder="每行输入一条提示语&#10;按回车换行添加更多" style="flex: 1; min-height: 300px;"></textarea>
+                    <small>留空则使用默认文字</small>
+                </div>
+            </div>
+        </div>
+
+        <button class="start-btn" id="startBtn" onclick="startShowingTips()">开始弹出</button>
+        <div class="status-text" id="statusText"></div>
+    </div>
+
+    <script>
+        // 提示文字列表
+        const tips = [
+            '多喝水哦~', '保持微笑呀', '每天都要元气满满',
+            '记得吃水果', '保持好心情', '好好爱自己', '我想你了',
+            '梦想成真', '期待下一次见面', '金榜题名',
+            '顺顺利利', '早点休息', '愿所有烦恼都消失',
+            '别熬夜', '今天过得开心嘛', '天冷了，多穿衣服'
+        ];
+
+        // 弹窗背景颜色列表
+        const bgColors = [
+            'lightpink', 'skyblue', 'lightgreen', 'lavender',
+            'lightyellow', 'plum', 'coral', 'bisque', 'aquamarine',
+            'mistyrose', 'honeydew', 'lavenderblush', 'oldlace'
+        ];
+
+        let windows = [];
+        let isRunning = false;
+
+        // ===== 修复1: 动态获取当前窗口尺寸（考虑响应式设计） =====
+        function getCurrentWindowSize() {
+            // 根据屏幕宽度返回不同的窗口尺寸
+            if (window.innerWidth <= 480) {
+                return { width: 150, height: 45 };
+            } else if (window.innerWidth <= 768) {
+                return { width: 180, height: 50 };
+            } else {
+                return { width: 250, height: 60 };
+            }
+        }
+
+        // 页面加载时初始化
+        window.addEventListener('DOMContentLoaded', function() {
+            // 将默认提示文字填充到textarea
+            document.getElementById('customTips').value = tips.join('\n');
+        });
+
+        // 初始化颜色选择器
+        document.getElementById('bgColor').addEventListener('input', function(e) {
+            document.body.style.backgroundColor = e.target.value;
+        });
+
+        // 预设颜色快速选择
+        function setBackgroundColor(color) {
+            document.body.style.backgroundColor = color;
+            document.getElementById('bgColor').value = color;
+        }
+
+        // ===== 修复2: 生成爱心形状的位置点（使用动态尺寸） =====
+        function generateHeartPositions(count) {
+            const positions = [];
+            const windowSize = getCurrentWindowSize(); // 使用动态尺寸
+            
+            // 屏幕中心 - 考虑窗口宽度，让形状视觉上居中
+            // 窗口坐标是左上角，所以需要加上窗口宽度的一半
+            const centerX = window.innerWidth / 2 - windowSize.width / 2;
+            const centerY = window.innerHeight / 2 - windowSize.height / 2;
+            
+            // 根据屏幕尺寸调整基础比例
+            let baseScale;
+            if (window.innerWidth <= 480) {
+                baseScale = Math.min(window.innerWidth, window.innerHeight) / 70;
+            } else if (window.innerWidth <= 768) {
+                baseScale = Math.min(window.innerWidth, window.innerHeight) / 55;
+            } else {
+                baseScale = Math.min(window.innerWidth, window.innerHeight) / 40;
+            }
+            
+            // 爱心形状x方向范围是[-16, 16]，y方向范围约[-13, 6]
+            // 计算实际可用空间，并据此调整scale
+            const heartWidthRange = 16 * 2;  // x方向总宽度
+            const heartHeightRange = 19;     // y方向总高度
+            
+            const availableWidth = window.innerWidth - windowSize.width - 20; // 留20px边距
+            const availableHeight = window.innerHeight - windowSize.height - 20;
+            
+            const maxScaleByWidth = availableWidth / heartWidthRange;
+            const maxScaleByHeight = availableHeight / heartHeightRange;
+            
+            // 使用最小的scale，确保形状完全在屏幕内
+            const finalScale = Math.min(baseScale, maxScaleByWidth, maxScaleByHeight);
+            
+            for (let i = 0; i < count; i++) {
+                const t = (i / count) * Math.PI * 2;
+                const x = 16 * Math.pow(Math.sin(t), 3);
+                const y = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t));
+                
+                const randomOffset = 3;
+                const finalX = centerX + x * finalScale + (Math.random() - 0.5) * randomOffset;
+                const finalY = centerY + y * finalScale + (Math.random() - 0.5) * randomOffset;
+                
+                positions.push({
+                    x: finalX,
+                    y: finalY
+                });
+            }
+            
+            return positions;
+        }
+
+        // ===== 修复3: 生成星星形状的位置点（使用动态尺寸） =====
+        function generateStarPositions(count) {
+            const positions = [];
+            const windowSize = getCurrentWindowSize();
+            
+            // 调整中心点，考虑窗口尺寸
+            const centerX = window.innerWidth / 2 - windowSize.width / 2;
+            const centerY = window.innerHeight / 2 - windowSize.height / 2;
+            
+            // 根据屏幕尺寸调整基础比例
+            let baseScale;
+            if (window.innerWidth <= 480) {
+                baseScale = Math.min(window.innerWidth, window.innerHeight) / 10;
+            } else if (window.innerWidth <= 768) {
+                baseScale = Math.min(window.innerWidth, window.innerHeight) / 8;
+            } else {
+                baseScale = Math.min(window.innerWidth, window.innerHeight) / 6;
+            }
+            
+            // 星星的最大半径是scale，确保不超出屏幕
+            const availableSpace = Math.min(window.innerWidth, window.innerHeight) - windowSize.width - 20;
+            const maxScaleBySpace = availableSpace / 2;
+            const finalScale = Math.min(baseScale, maxScaleBySpace);
+            
+            for (let i = 0; i < count; i++) {
+                const angle = (i / count) * Math.PI * 2;
+                const spike = i % 2 === 0 ? 1 : 0.5;
+                const radius = finalScale * spike;
+                
+                const randomOffset = 5;
+                const finalX = centerX + radius * Math.cos(angle - Math.PI / 2) + (Math.random() - 0.5) * randomOffset;
+                const finalY = centerY + radius * Math.sin(angle - Math.PI / 2) + (Math.random() - 0.5) * randomOffset;
+                
+                positions.push({
+                    x: finalX,
+                    y: finalY
+                });
+            }
+            
+            return positions;
+        }
+
+        // ===== 修复4: 生成圆形的位置点（使用动态尺寸） =====
+        function generateCirclePositions(count) {
+            const positions = [];
+            const windowSize = getCurrentWindowSize();
+            
+            // 调整中心点，考虑窗口尺寸
+            const centerX = window.innerWidth / 2 - windowSize.width / 2;
+            const centerY = window.innerHeight / 2 - windowSize.height / 2;
+            
+            // 根据屏幕尺寸调整基础半径
+            let baseRadius;
+            if (window.innerWidth <= 480) {
+                baseRadius = Math.min(window.innerWidth, window.innerHeight) / 4.5;
+            } else if (window.innerWidth <= 768) {
+                baseRadius = Math.min(window.innerWidth, window.innerHeight) / 3.5;
+            } else {
+                baseRadius = Math.min(window.innerWidth, window.innerHeight) / 3;
+            }
+            
+            // 确保圆形不超出屏幕
+            const availableSpace = Math.min(window.innerWidth, window.innerHeight) - windowSize.width - 20;
+            const maxRadiusBySpace = availableSpace / 2;
+            const finalRadius = Math.min(baseRadius, maxRadiusBySpace);
+            
+            for (let i = 0; i < count; i++) {
+                const angle = (i / count) * Math.PI * 2;
+                
+                const randomOffset = 8;
+                const finalX = centerX + finalRadius * Math.cos(angle) + (Math.random() - 0.5) * randomOffset;
+                const finalY = centerY + finalRadius * Math.sin(angle) + (Math.random() - 0.5) * randomOffset;
+                
+                positions.push({
+                    x: finalX,
+                    y: finalY
+                });
+            }
+            
+            return positions;
+        }
+
+        // ===== 修复5: 生成花朵形状的位置点（使用动态尺寸） =====
+        function generateFlowerPositions(count) {
+            const positions = [];
+            const windowSize = getCurrentWindowSize();
+            const petals = 6;
+            
+            // 调整中心点，考虑窗口尺寸
+            const centerX = window.innerWidth / 2 - windowSize.width / 2;
+            const centerY = window.innerHeight / 2 - windowSize.height / 2;
+            
+            // 根据屏幕尺寸调整基础比例
+            let baseScale;
+            if (window.innerWidth <= 480) {
+                baseScale = Math.min(window.innerWidth, window.innerHeight) / 12;
+            } else if (window.innerWidth <= 768) {
+                baseScale = Math.min(window.innerWidth, window.innerHeight) / 10;
+            } else {
+                baseScale = Math.min(window.innerWidth, window.innerHeight) / 8;
+            }
+            
+            // 确保花朵不超出屏幕
+            const availableSpace = Math.min(window.innerWidth, window.innerHeight) - windowSize.width - 20;
+            const maxScaleBySpace = availableSpace / 2;
+            const finalScale = Math.min(baseScale, maxScaleBySpace);
+            
+            for (let i = 0; i < count; i++) {
+                const angle = (i / count) * Math.PI * 2;
+                const r = finalScale * Math.sin(petals * angle);
+                
+                const randomOffset = 5;
+                const finalX = centerX + r * Math.cos(angle) + (Math.random() - 0.5) * randomOffset;
+                const finalY = centerY + r * Math.sin(angle) + (Math.random() - 0.5) * randomOffset;
+                
+                positions.push({
+                    x: finalX,
+                    y: finalY
+                });
+            }
+            
+            return positions;
+        }
+
+        // 根据模式生成位置
+        function generatePositions(mode, count) {
+            switch(mode) {
+                case 'heart':
+                    return generateHeartPositions(count);
+                case 'star':
+                    return generateStarPositions(count);
+                case 'circle':
+                    return generateCirclePositions(count);
+                case 'flower':
+                    return generateFlowerPositions(count);
+                default:
+                    return null; // 随机模式
+            }
+        }
+
+        // ===== 修复6: 随机位置生成（使用动态尺寸） =====
+        function getRandomPosition() {
+            const windowSize = getCurrentWindowSize(); // 使用动态尺寸
+            const maxX = window.innerWidth - windowSize.width;
+            const maxY = window.innerHeight - windowSize.height;
+            
+            return {
+                x: Math.max(0, Math.floor(Math.random() * maxX)),
+                y: Math.max(0, Math.floor(Math.random() * maxY))
+            };
+        }
+
+        function getRandomItem(array) {
+            return array[Math.floor(Math.random() * array.length)];
+        }
+
+        function createTipWindow(index, config, position = null) {
+            const tipWindow = document.createElement('div');
+            tipWindow.className = 'tip-window';
+            
+            // 使用提供的位置或随机生成
+            const pos = position || getRandomPosition();
+            tipWindow.style.left = pos.x + 'px';
+            tipWindow.style.top = pos.y + 'px';
+            
+            // 随机背景色和文字（使用配置中的提示文字列表）
+            tipWindow.style.backgroundColor = getRandomItem(bgColors);
+            tipWindow.textContent = getRandomItem(config.tips || tips);
+            
+            document.body.appendChild(tipWindow);
+            
+            // 使用配置的入场动画
+            requestAnimationFrame(() => {
+                tipWindow.classList.add(config.animationIn || 'fade-in');
+            });
+            
+            return tipWindow;
+        }
+
+        function updateStatus(message) {
+            const statusText = document.getElementById('statusText');
+            statusText.textContent = message;
+        }
+
+        function startShowingTips() {
+            if (isRunning) return;
+            isRunning = true;
+            
+            const controlPanel = document.getElementById('controlPanel');
+            const startBtn = document.getElementById('startBtn');
+            
+            // 获取自定义提示文字
+            const customTipsText = document.getElementById('customTips').value.trim();
+            let tipsToUse = tips; // 默认使用原始列表
+            
+            if (customTipsText) {
+                // 将文本按行分割，过滤空行
+                const customTipsList = customTipsText.split('\n')
+                    .map(line => line.trim())
+                    .filter(line => line.length > 0);
+                
+                if (customTipsList.length > 0) {
+                    tipsToUse = customTipsList;
+                }
+            }
+            
+            // 获取配置
+            const config = {
+                windowCount: parseInt(document.getElementById('windowCount').value) || 300,
+                popupInterval: parseInt(document.getElementById('popupSpeed').value) || 20,
+                displayTime: parseInt(document.getElementById('displayTime').value) || 2000,
+                layoutMode: document.getElementById('layoutMode').value,
+                animationIn: document.getElementById('animationIn').value,
+                animationOut: document.getElementById('animationOut').value,
+                batchSize: 20,
+                batchInterval: 50,
+                tips: tipsToUse // 将提示文字列表添加到配置中
+            };
+
+            // 禁用按钮并更新状态
+            startBtn.disabled = true;
+            updateStatus('正在弹出中...');
+            
+            // 隐藏控制面板
+            controlPanel.classList.add('hidden');
+            
+            // 根据布局模式生成位置
+            let positions = generatePositions(config.layoutMode, config.windowCount);
+            
+            windows = [];
+            let index = 0;
+            let createdWindows = [];
+            
+            // 创建窗口
+            function createNext() {
+                if (index < config.windowCount) {
+                    // 使用生成的位置或null（自动随机）
+                    const position = positions ? positions[index] : null;
+                    const window = createTipWindow(index, config, position);
+                    createdWindows.push({
+                        element: window,
+                        createdAt: Date.now(),
+                        index: index
+                    });
+                    
+                    index++;
+                    setTimeout(createNext, config.popupInterval);
+                } else {
+                    // 所有窗口创建完成，等待显示时间后开始淡出
+                    console.log('所有窗口创建完成，共', createdWindows.length, '个');
+                    
+                    setTimeout(() => {
+                        startFadeOut();
+                    }, config.displayTime);
+                }
+            }
+            
+            // 分批淡出窗口
+            function startFadeOut() {
+                console.log('开始淡出窗口');
+                let fadeIndex = 0;
+                
+                function fadeOutBatch() {
+                    const start = fadeIndex * config.batchSize;
+                    const end = Math.min(start + config.batchSize, createdWindows.length);
+                    
+                    // 淡出当前批次
+                    for (let i = start; i < end; i++) {
+                        const win = createdWindows[i];
+                        if (win && win.element && win.element.parentNode) {
+                            // 移除入场动画类
+                            win.element.classList.remove(config.animationIn);
+                            // 添加退场动画类
+                            win.element.classList.add(config.animationOut);
+                            
+                            // 退场后移除
+                            setTimeout(() => {
+                                if (win.element && win.element.parentNode) {
+                                    win.element.parentNode.removeChild(win.element);
+                                }
+                            }, 500);
+                        }
+                    }
+                    
+                    fadeIndex++;
+                    
+                    if (end < createdWindows.length) {
+                        // 还有更多窗口需要淡出
+                        setTimeout(fadeOutBatch, config.batchInterval);
+                    } else {
+                        // 所有窗口都已开始淡出，等待最后的淡出动画完成
+                        console.log('所有窗口淡出完成');
+                        setTimeout(() => {
+                            resetUI();
+                        }, 600);
+                    }
+                }
+                
+                fadeOutBatch();
+            }
+            
+            // 重置UI
+            function resetUI() {
+                console.log('重置UI');
+                isRunning = false;
+                startBtn.disabled = false;
+                startBtn.textContent = '再来一次';
+                updateStatus('');
+                controlPanel.classList.remove('hidden');
+                createdWindows = [];
+            }
+            
+            // 开始创建窗口
+            createNext();
+        }
+    </script>
+</body>
+</html>
